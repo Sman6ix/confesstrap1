@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ConfessTrap — Made by KuroVibe</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #121212;
+      color: #fff;
+      padding: 1em;
+    }
+    textarea, input, button {
+      padding: 0.5em;
+      margin-top: 0.5em;
+      width: 100%;
+      max-width: 600px;
+      border-radius: 5px;
+      border: none;
+    }
+    textarea {
+      height: 100px;
+    }
+    .post {
+      background: #1e1e1e;
+      border: 1px solid #333;
+      padding: 1em;
+      margin-top: 1em;
+      border-radius: 5px;
+    }
+    .footer {
+      margin-top: 2em;
+      font-size: 0.9em;
+      color: #aaa;
+    }
+    .toggle-btn {
+      margin-top: 1em;
+      background: #333;
+      color: #fff;
+      padding: 0.3em 1em;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+<body>
+  <h2>ConfessTrap</h2>
+  <p>Anonymous Confession Wall — <strong>Made by KuroVibe</strong></p>
+  
+  <label for="message">Write your confession:</label>
+  <textarea id="message" maxlength="300" placeholder="Type your secret..."></textarea>
+  <p id="charCount">0 / 300</p>
+  <button onclick="postConfession()">Confess</button>
+
+  <h3>All Confessions</h3>
+  <div id="confessions"></div>
+
+  <h3>AI Chat with Kuro 🤖</h3>
+  <input type="text" id="aiInput" placeholder="Say something to AI Kuro" />
+  <button onclick="talkToAI()">Send</button>
+  <div id="aiResponse"></div>
+
+  <h3>Admin Panel</h3>
+  <label><input type="checkbox" id="publicToggle" onchange="toggleVisibility()" checked> Public Mode</label><br/>
+  <button onclick="clearConfessions()">Clear All Confessions</button>
+  <p id="visitorData"></p>
+
+  <div class="footer">ConfessTrap — Made by KuroVibe © 2025</div>
+
+  <script>
+    let isPublic = true;
+
+    document.getElementById("message").addEventListener("input", function() {
+      document.getElementById("charCount").innerText = this.value.length + " / 300";
+    });
+
+    function postConfession() {
+      if (!isPublic) {
+        alert("Site is in Private Mode. Confessions are not visible.");
+        return;
+      }
+      const msg = document.getElementById("message").value.trim();
+      if (!msg) return;
+      const container = document.getElementById("confessions");
+      const div = document.createElement("div");
+      div.className = "post";
+      div.innerHTML = `<strong>${new Date().toLocaleString()}</strong><br>${msg}`;
+      container.prepend(div);
+      document.getElementById("message").value = "";
+      document.getElementById("charCount").innerText = "0 / 300";
+    }
+
+    function clearConfessions() {
+      document.getElementById("confessions").innerHTML = "";
+    }
+
+    function toggleVisibility() {
+      isPublic = document.getElementById("publicToggle").checked;
+      alert("Visibility changed to: " + (isPublic ? "Public" : "Private"));
+    }
+
+    function talkToAI() {
+      const input = document.getElementById("aiInput").value.toLowerCase();
+      let response = "Kuro: I don't understand.";
+      if (input.includes("sad")) response = "Kuro: It's okay to be sad sometimes.";
+      else if (input.includes("happy")) response = "Kuro: I'm glad to hear that!";
+      else if (input.includes("alone")) response = "Kuro: You're never truly alone.";
+      else if (input.includes("love")) response = "Kuro: Love is a powerful thing...";
+      document.getElementById("aiResponse").innerText = response;
+    }
+
+    // Visitor Location (very basic IP-based API)
+    fetch("https://ipapi.co/json")
+      .then(res => res.json())
+      .then(data => {
+        document.getElementById("visitorData").innerText = `Visitor IP: ${data.ip} | Location: ${data.city}, ${data.country_name}`;
+      });
+  </script>
+</body>
+</html>
